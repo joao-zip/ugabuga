@@ -74,6 +74,20 @@ Alternatively, to run the project directly without compiling to disk:
 go run ./cmd/ugabuga
 ```
 
+## Installation
+
+To install the application globally on your system, run:
+
+```bash
+go install ./cmd/ugabuga
+```
+
+This compiles and copies the `ugabuga` binary to your `$GOPATH/bin` directory (typically `~/go/bin`). If `~/go/bin` is in your shell's `$PATH`, you can run it from anywhere in your terminal by typing:
+
+```bash
+ugabuga
+```
+
 ## Running Tests
 
 To run unit tests:
@@ -103,29 +117,3 @@ go test ./...
 ### Stats & History
 - `Esc`: Return to main menu.
 - `c`: Clear all history and reset streak.
-
-## Project Structure
-
-```
-ugabuga/
-├── assets/
-│   └── logo.png          # Project logo
-├── cmd/
-│   └── ugabuga/
-│       └── main.go       # Entrypoint
-├── internal/
-│   └── app/              # Core application logic
-│       ├── app.go        # Bubble Tea model & runner
-│       ├── daily.go      # Daily challenge and streak logic
-│       ├── menu.go       # Menu rendering and navigation
-│       ├── stats.go      # User history, local config & ASCII chart
-│       ├── theme.go      # Theme definitions and styles
-│       ├── tips.go       # Typing tips data (EN/PT)
-│       ├── types.go      # Shared structs and types
-│       ├── typing.go     # Typing engine, input handler & live stats
-│       ├── typing_test.go# Unit tests
-│       └── wordlists.go  # Word databases (EN/PT)
-├── go.mod
-├── go.sum
-└── README.md
-```
