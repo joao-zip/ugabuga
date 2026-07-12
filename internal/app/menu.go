@@ -121,11 +121,14 @@ func (m *AppModel) RenderMenuView() string {
 	styles := m.Theme.GetStyles()
 
 	banner := `
-  _  _  ___   _   ___  _  _  ___   _  
- | | | | __  /_\ | _ )| | | | __  /_\ 
- | |_| | (_|/ _ \| _ \| |_| | (_|/ _ \
-  \___/ \___/_/ \_\___/\___/ \___/_/ \_\
-             [ monkey mode ]
+ __   __  _______  _______  _______  __   __  _______  _______ 
+|  | |  ||       ||   _   ||  _    ||  | |  ||       ||   _   |
+|  | |  ||    ___||  |_|  || |_|   ||  | |  ||    ___||  |_|  |
+|  |_|  ||   | __ |       ||       ||  |_|  ||   | __ |       |
+|       ||   ||  ||       ||  _    ||       ||   ||  ||       |
+|       ||   |_| ||   _   || |_|   ||       ||   |_| ||   _   |
+|_______||_______||__| |__||_______||_______||_______||__| |__|
+                        [ give me a banana ]
 `
 	renderedBanner := styles.Header.Render(banner)
 
@@ -151,37 +154,99 @@ func (m *AppModel) RenderMenuView() string {
 		return rowStr
 	}
 
-	// Row 0: INICIAR PRATICA
-	rows = append(rows, renderItem(0, "INICIAR PRATICA", ""))
+	var (
+		labelStart     string
+		labelLanguage  string
+		labelMode      string
+		labelDuration  string
+		labelWords     string
+		labelDaily     string
+		labelTips      string
+		labelStats     string
+		labelTheme     string
+		labelExit      string
+		labelHelp      string
+		labelPt        string
+		labelEn        string
+		descDurDisable string
+		descWrdDisable string
+		streakSuffix   string
+	)
 
-	// Row 1: Idioma
+	if m.SelectedLanguage == LangPortuguese {
+		labelStart = "INICIAR PRÁTICA"
+		labelLanguage = "Idioma:          "
+		labelMode = "Modo:            "
+		labelDuration = "Duração:         "
+		labelWords = "Palavras:        "
+		labelDaily = "Exercício Diário "
+		labelTips = "Dicas de Digitação"
+		labelStats = "Estatísticas & Histórico"
+		labelTheme = "Tema:            "
+		labelExit = "Sair"
+		labelHelp = "setas: navegar  •  enter: selecionar / iniciar"
+		labelPt = "[ português ]"
+		labelEn = "english"
+		descDurDisable = "   Duração:         15s  30s  60s  120s (desabilitado em modo palavras)"
+		descWrdDisable = "   Palavras:        10  25  50  100 (desabilitado em modo tempo)"
+		streakSuffix = " dias"
+	} else {
+		labelStart = "START PRACTICE"
+		labelLanguage = "Language:        "
+		labelMode = "Mode:            "
+		labelDuration = "Duration:        "
+		labelWords = "Words:           "
+		labelDaily = "Daily Challenge  "
+		labelTips = "Typing Tips"
+		labelStats = "Stats & History"
+		labelTheme = "Theme:           "
+		labelExit = "Exit"
+		labelHelp = "arrows: navigate  •  enter: select / start"
+		labelPt = "portugues"
+		labelEn = "[ english ]"
+		descDurDisable = "   Duration:        15s  30s  60s  120s (disabled in words mode)"
+		descWrdDisable = "   Words:           10  25  50  100 (disabled in time mode)"
+		streakSuffix = " days"
+	}
+
+	// Row 0: START/INICIAR PRACTICE
+	rows = append(rows, renderItem(0, labelStart, ""))
+
+	// Row 1: Language
 	var langPt, langEn string
 	if m.SelectedLanguage == LangPortuguese {
-		langPt = styles.StatsVal.Render("[ portugues ]")
-		langEn = "english"
+		langPt = styles.StatsVal.Render(labelPt)
+		langEn = labelEn
 	} else {
-		langPt = "portugues"
-		langEn = styles.StatsVal.Render("[ english ]")
+		langPt = labelPt
+		langEn = styles.StatsVal.Render(labelEn)
 	}
-	rows = append(rows, renderItem(1, "Idioma:          ", fmt.Sprintf("%s  %s", langPt, langEn)))
+	rows = append(rows, renderItem(1, labelLanguage, fmt.Sprintf("%s  %s", langPt, langEn)))
 
-	// Row 2: Modo
+	// Row 2: Mode
 	var modeTime, modeWords string
 	if m.SelectedMode == ModeTime {
-		modeTime = styles.StatsVal.Render("[ tempo ]")
-		modeWords = "palavras"
+		if m.SelectedLanguage == LangPortuguese {
+			modeTime = styles.StatsVal.Render("[ tempo ]")
+			modeWords = "palavras"
+		} else {
+			modeTime = styles.StatsVal.Render("[ time ]")
+			modeWords = "words"
+		}
 	} else {
-		modeTime = "tempo"
-		modeWords = styles.StatsVal.Render("[ palavras ]")
+		if m.SelectedLanguage == LangPortuguese {
+			modeTime = "tempo"
+			modeWords = styles.StatsVal.Render("[ palavras ]")
+		} else {
+			modeTime = "time"
+			modeWords = styles.StatsVal.Render("[ words ]")
+		}
 	}
-	rows = append(rows, renderItem(2, "Modo:            ", fmt.Sprintf("%s  %s", modeTime, modeWords)))
+	rows = append(rows, renderItem(2, labelMode, fmt.Sprintf("%s  %s", modeTime, modeWords)))
 
-	// Row 3: Duração
-	var dur15, dur30, dur60, dur120 string
-	durLabel := "Duracao:         "
+	// Row 3: Duration
 	if m.SelectedMode == ModeWords {
-		dur15, dur30, dur60, dur120 = "15s", "30s", "60s", "120s"
-		rows = append(rows, styles.UnreachedChar.Render("   Duracao:         15s  30s  60s  120s (desabilitado em modo palavras)"))
+		rows = append(rows, styles.UnreachedChar.Render(descDurDisable))
 	} else {
 		durs := []int{15, 30, 60, 120}
 		durStrs := make([]string, len(durs))
@@ -193,14 +258,12 @@ func (m *AppModel) RenderMenuView() string {
 				durStrs[i] = dStr
 			}
 		}
-		dur15, dur30, dur60, dur120 = durStrs[0], durStrs[1], durStrs[2], durStrs[3]
-		rows = append(rows, renderItem(3, durLabel, fmt.Sprintf("%s  %s  %s  %s", dur15, dur30, dur60, dur120)))
+		rows = append(rows, renderItem(3, labelDuration, fmt.Sprintf("%s  %s  %s  %s", durStrs[0], durStrs[1], durStrs[2], durStrs[3])))
 	}
 
-	// Row 4: Palavras
-	wordLabel := "Palavras:        "
+	// Row 4: Words
 	if m.SelectedMode == ModeTime {
-		rows = append(rows, styles.UnreachedChar.Render("   Palavras:        10  25  50  100 (desabilitado em modo tempo)"))
+		rows = append(rows, styles.UnreachedChar.Render(descWrdDisable))
 	} else {
 		counts := []int{10, 25, 50, 100}
 		countStrs := make([]string, len(counts))
@@ -212,36 +275,34 @@ func (m *AppModel) RenderMenuView() string {
 				countStrs[i] = cStr
 			}
 		}
-		rows = append(rows, renderItem(4, wordLabel, fmt.Sprintf("%s  %s  %s  %s", countStrs[0], countStrs[1], countStrs[2], countStrs[3])))
+		rows = append(rows, renderItem(4, labelWords, fmt.Sprintf("%s  %s  %s  %s", countStrs[0], countStrs[1], countStrs[2], countStrs[3])))
 	}
 
 	// Spacer
 	rows = append(rows, "")
 
-	// Row 5: Exercício Diário
+	// Row 5: Daily Challenge
 	streakStr := ""
 	if m.Config.DailyStreak > 0 {
-		streakStr = fmt.Sprintf(" %d dias", m.Config.DailyStreak)
+		streakStr = fmt.Sprintf(" %d%s", m.Config.DailyStreak, streakSuffix)
 	}
-	rows = append(rows, renderItem(5, "Exercicio Diario ", streakStr))
+	rows = append(rows, renderItem(5, labelDaily, streakStr))
 
-	// Row 6: Dicas de Digitação
-	rows = append(rows, renderItem(6, "Dicas de Digitacao", ""))
+	// Row 6: Typing Tips
+	rows = append(rows, renderItem(6, labelTips, ""))
 
-	// Row 7: Histórico & Estatísticas
-	rows = append(rows, renderItem(7, "Estatisticas & Historico", ""))
+	// Row 7: Stats & History
+	rows = append(rows, renderItem(7, labelStats, ""))
 
-	// Row 8: Tema
-	rows = append(rows, renderItem(8, "Tema:            ", fmt.Sprintf("< %s >", m.Theme.Name)))
+	// Row 8: Theme
+	rows = append(rows, renderItem(8, labelTheme, fmt.Sprintf("< %s >", m.Theme.Name)))
 
-	// Row 9: Sair
-	rows = append(rows, renderItem(9, "Sair", ""))
+	// Row 9: Exit
+	rows = append(rows, renderItem(9, labelExit, ""))
 
 	menuBlock := lipgloss.JoinVertical(lipgloss.Left, rows...)
 
-	helpFooter := styles.Footer.Render(
-		"setas: navegar  •  enter: selecionar / iniciar",
-	)
+	helpFooter := styles.Footer.Render(labelHelp)
 
 	return lipgloss.JoinVertical(
 		lipgloss.Center,

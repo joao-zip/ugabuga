@@ -142,7 +142,7 @@ func Run() {
 		State:             ViewMenu,
 		Theme:             Themes[0], // Carbon classic default
 		ThemeIndex:        0,
-		SelectedLanguage:  LangPortuguese,
+		SelectedLanguage:  LangEnglish,
 		SelectedMode:      ModeTime,
 		SelectedDuration:  30 * time.Second,
 		SelectedWordCount: 25,

@@ -448,7 +448,16 @@ func (m *AppModel) RenderTypingView() string {
 	textDisplay := strings.Join(textBlockLines, "\n\n")
 
 	// 4. Instructions
-	footerText := styles.Footer.Render("esc: menu  •  tab: restart  •  digite qualquer tecla para começar")
+	var footerLabel string
+	var summaryFooterLabel string
+	if m.Test.Language == LangPortuguese {
+		footerLabel = "esc: menu  •  tab: reiniciar  •  digite qualquer tecla para começar"
+		summaryFooterLabel = "Pressione esc para sair ou tab para reiniciar"
+	} else {
+		footerLabel = "esc: menu  •  tab: restart  •  type any key to start"
+		summaryFooterLabel = "Press esc to exit or tab to restart"
+	}
+	footerText := styles.Footer.Render(footerLabel)
 
 	// 5. Post-run Summary Modal
 	if m.Test.Finished {
@@ -460,7 +469,7 @@ func (m *AppModel) RenderTypingView() string {
 				styles.StatsLabel.Render("Raw WPM  : ") + styles.StatsVal.Render(fmt.Sprintf("%.1f", raw)) + "\n" +
 				styles.StatsLabel.Render("Accuracy : ") + styles.StatsVal.Render(fmt.Sprintf("%.1f%%", acc)) + "\n" +
 				styles.StatsLabel.Render("Time     : ") + styles.StatsVal.Render(fmt.Sprintf("%.1fs", m.Test.EndTime.Sub(m.Test.StartTime).Seconds())) + "\n\n" +
-				styles.Footer.Render("Pressione esc para sair ou tab para reiniciar"),
+				styles.Footer.Render(summaryFooterLabel),
 		)
 
 		return lipgloss.JoinVertical(

@@ -123,9 +123,12 @@ func (m *AppModel) UpdateStats(msg tea.KeyMsg) (tea.Cmd, bool) {
 }
 
 // GenerateASCIIChart builds a beautiful custom unicode graph showing performance trends
-func GenerateASCIIChart(data []float64, height int) string {
+func GenerateASCIIChart(data []float64, height int, lang Language) string {
 	if len(data) == 0 {
-		return "Sem tentativas registradas para exibir o grafico."
+		if lang == LangPortuguese {
+			return "Sem tentativas registradas para exibir o grafico."
+		}
+		return "No attempts recorded to display the chart."
 	}
 
 	maxVal := 1.0
@@ -174,7 +177,38 @@ func GenerateASCIIChart(data []float64, height int) string {
 func (m *AppModel) RenderStatsView() string {
 	styles := m.Theme.GetStyles()
 
-	headerText := styles.Header.Render("ugabuga • ESTATISTICAS & HISTORICO")
+	var (
+		headerLabel     string
+		streakSuffix    string
+		widgetTemplate  string
+		graphTitleTpl   string
+		tableTitle      string
+		tableHeader     string
+		emptyHistoryMsg string
+		navHint         string
+	)
+
+	if m.SelectedLanguage == LangPortuguese {
+		headerLabel = "ugabuga • ESTATÍSTICAS & HISTÓRICO"
+		streakSuffix = " dias"
+		widgetTemplate = "Melhor WPM: %s  |  Média WPM: %s  |  Média Prec: %s  |  Treinos: %s  |  Streak: %s"
+		graphTitleTpl = "Gráfico de WPM (Últimos %d treinos)"
+		tableTitle = "Últimas Tentativas"
+		tableHeader = " #  DATA          IDIOMA       WPM     PREC     TEMPO"
+		emptyHistoryMsg = "    Nenhum treino encontrado no histórico."
+		navHint = "esc: voltar  •  c: limpar histórico"
+	} else {
+		headerLabel = "ugabuga • STATS & HISTORY"
+		streakSuffix = " days"
+		widgetTemplate = "Best WPM: %s  |  Avg WPM: %s  |  Avg Acc: %s  |  Tests: %s  |  Streak: %s"
+		graphTitleTpl = "WPM Chart (Last %d tests)"
+		tableTitle = "Last Attempts"
+		tableHeader = " #  DATE          LANGUAGE     WPM     ACC      TIME"
+		emptyHistoryMsg = "    No tests found in history."
+		navHint = "esc: back  •  c: clear history"
+	}
+
+	headerText := styles.Header.Render(headerLabel)
 
 	// 1. Calculate general stats
 	totalRuns := len(m.Config.History)
@@ -199,12 +233,12 @@ func (m *AppModel) RenderStatsView() string {
 
 	// Draw stats widgets
 	widgets := fmt.Sprintf(
-		"Melhor WPM: %s  |  Media WPM: %s  |  Media Prec: %s  |  Treinos: %s  |  Streak: %s",
+		widgetTemplate,
 		styles.StatsVal.Render(fmt.Sprintf("%.1f", bestWpm)),
 		styles.StatsVal.Render(fmt.Sprintf("%.1f", avgWpm)),
 		styles.StatsVal.Render(fmt.Sprintf("%.1f%%", avgAcc)),
 		styles.StatsVal.Render(fmt.Sprintf("%d", totalRuns)),
-		styles.StatsVal.Render(fmt.Sprintf("%d dias", m.Config.DailyStreak)),
+		styles.StatsVal.Render(fmt.Sprintf("%d%s", m.Config.DailyStreak, streakSuffix)),
 	)
 
 	// 2. Generate graph for the last 15 runs
@@ -219,13 +253,13 @@ func (m *AppModel) RenderStatsView() string {
 		graphData = append(graphData, m.Config.History[i].WPM)
 	}
 
-	graphTitle := styles.MenuTitle.Render(fmt.Sprintf("Grafico de WPM (Ultimos %d treinos)", graphRunsCount))
-	graphASCII := styles.MenuItem.Render(GenerateASCIIChart(graphData, 6))
+	graphTitle := styles.MenuTitle.Render(fmt.Sprintf(graphTitleTpl, graphRunsCount))
+	graphASCII := styles.MenuItem.Render(GenerateASCIIChart(graphData, 6, m.SelectedLanguage))
 
 	// 3. Last 5 runs details table
-	tableTitle := styles.MenuTitle.Render("Ultimas Tentativas")
+	tableTitleText := styles.MenuTitle.Render(tableTitle)
 	var tableLines []string
-	tableLines = append(tableLines, styles.StatsLabel.Render(" #  DATA          IDIOMA       WPM     PREC     TEMPO"))
+	tableLines = append(tableLines, styles.StatsLabel.Render(tableHeader))
 
 	listRunsCount := 5
 	if totalRuns < listRunsCount {
@@ -262,12 +296,12 @@ func (m *AppModel) RenderStatsView() string {
 	}
 
 	if listRunsCount == 0 {
-		tableLines = append(tableLines, "    Nenhum treino encontrado no historico.")
+		tableLines = append(tableLines, emptyHistoryMsg)
 	}
 
 	tableBlock := lipgloss.JoinVertical(lipgloss.Left, tableLines...)
 
-	navigationHint := styles.Footer.Render("esc: voltar  •  c: limpar historico")
+	navigationHint := styles.Footer.Render(navHint)
 
 	return lipgloss.JoinVertical(
 		lipgloss.Center,
@@ -278,7 +312,7 @@ func (m *AppModel) RenderStatsView() string {
 		graphTitle,
 		graphASCII,
 		"",
-		tableTitle,
+		tableTitleText,
 		tableBlock,
 		"",
 		navigationHint,
